@@ -35,7 +35,7 @@
   });
 
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 1120) closeMenu();
+    if (window.innerWidth > 1240) closeMenu();
   });
 
   window.addEventListener('scroll', () => {

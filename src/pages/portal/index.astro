@@ -7,7 +7,7 @@
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <link rel="icon" type="image/webp" href="/assets/xgl-favicon.webp" />
     <link rel="stylesheet" href="/portal.css" />
-    <title>Account Portal | Expedition Growth Lab</title>
+    <title>My XGL Workspace | Expedition Growth Lab</title>
   </head>
   <body>
     <main class="portal-shell">
@@ -21,14 +21,29 @@
 
       <section>
         <div class="portal-eyebrow">Private account hub</div>
-        <h1 class="portal-title">Your relationships. Clearly separated.</h1>
-        <p class="portal-lede">This account shows only the programs your organization has actually been granted. XGL client work does not create One Rising Sun membership, and One Rising Sun membership does not create an XGL client relationship.</p>
+        <h1 class="portal-title">My XGL workspace.</h1>
+        <p class="portal-lede">Find your next step and open any programs XGL has assigned to your account.</p>
       </section>
 
       <div id="loading" class="portal-state">Checking your authorized access…</div>
-      <div id="error" class="portal-state error portal-hidden"></div>
+      <div id="error" role="alert" class="portal-state error portal-hidden"></div>
       <section id="programs" class="portal-grid portal-hidden" aria-label="Authorized programs"></section>
-      <div id="empty" class="portal-state portal-hidden">Your account is valid, but no active program access is assigned yet. If you believe that is incorrect, contact Expedition Growth Lab.</div>
+      <section id="assessment-card" class="portal-state portal-hidden" aria-labelledby="assessment-title">
+        <h2 id="assessment-title">Growth Terrain Assessment</h2>
+        <p>Tell us what you build, what’s working, and where you could use a hand.</p>
+        <a class="portal-link" href="/assessment#assessment-form">Start my assessment</a>
+      </section>
+      <div id="empty" class="portal-state portal-hidden">No client workspace or member program is active on this account yet. If you’re expecting access, <a href="/contact">contact XGL</a>.</div>
+
+      <dialog id="assessment-invitation" class="portal-dialog" aria-labelledby="invite-title" aria-describedby="invite-copy">
+        <form method="dialog">
+          <div class="portal-eyebrow">Growth Terrain Assessment</div>
+          <h2 id="invite-title">Want to map out what’s next for your business?</h2>
+          <p id="invite-copy">The Growth Terrain Assessment helps us understand what’s working, where things are getting stuck, and what would actually help.</p>
+          <p><a class="portal-link" href="/assessment#assessment-form">Start my assessment</a></p>
+          <button class="portal-text-button" autofocus>Not now — take me to my workspace</button>
+        </form>
+      </dialog>
     </main>
 
     <script>
@@ -41,6 +56,31 @@
       const programs = document.querySelector('#programs');
       const empty = document.querySelector('#empty');
       const signOut = document.querySelector('#sign-out');
+      const assessmentCard = document.querySelector('#assessment-card');
+      const invitation = document.querySelector<HTMLDialogElement>('#assessment-invitation');
+
+      async function offerAssessment(userId: string) {
+        // A pending invitation can exist before the relationship becomes active.
+        // Never show intake over that path, or guess when the access check fails.
+        const { data: links, error } = await supabase.from('portal_organization_users')
+          .select('status').eq('user_id', userId).in('status', ['invited', 'active']).limit(1);
+        if (error || links?.length) return;
+
+        assessmentCard?.classList.remove('portal-hidden');
+        if (!invitation || typeof invitation.showModal !== 'function') return;
+        const key = `xgl:assessment-invitation:v1:${userId}`;
+        try {
+          if (localStorage.getItem(key)) return;
+          // Don't repeatedly interrupt a visitor whose browser blocks storage.
+          localStorage.setItem(key, 'shown');
+        } catch {
+          return;
+        }
+        invitation.showModal();
+        invitation.addEventListener('close', () => {
+          assessmentCard?.querySelector('a')?.focus();
+        }, { once: true });
+      }
 
       function showError(message: string) {
         loading?.classList.add('portal-hidden');
@@ -58,6 +98,7 @@
 
           if (!activeEnrollments.length) {
             empty?.classList.remove('portal-hidden');
+            if (context.user.email_confirmed_at) await offerAssessment(context.user.id);
           } else if (programs) {
             programs.classList.remove('portal-hidden');
             for (const enrollment of activeEnrollments) {
