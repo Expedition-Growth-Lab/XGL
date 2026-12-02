@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /portal/
+Disallow: /api/
+Sitemap: https://expeditiongrowthlab.com/sitemap.xml
