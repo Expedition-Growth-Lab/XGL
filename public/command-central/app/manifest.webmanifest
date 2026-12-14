@@ -1,0 +1,14 @@
+{
+  "id": "/command-central/app/",
+  "name": "XGL Command Central",
+  "short_name": "XGL Command",
+  "start_url": "/command-central/app/",
+  "scope": "/command-central/app/",
+  "display": "standalone",
+  "background_color": "#101821",
+  "theme_color": "#101821",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

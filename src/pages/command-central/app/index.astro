@@ -1,0 +1,105 @@
+---
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101821" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="manifest" href="/command-central/app/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/command-central/app/icon-192.png" />
+    <link rel="icon" href="/assets/xgl-favicon.webp" />
+    <title>XGL Command Central</title>
+    <style>
+      :root { color-scheme:dark; color:#edf3f6; background:#101821; font-family:system-ui,sans-serif; }
+      * { box-sizing:border-box; }
+      [hidden] { display:none !important; }
+      body { margin:0; }
+      main { width:min(960px,100%); margin:auto; padding:clamp(1rem,5vw,3rem); }
+      header { display:flex; align-items:center; gap:.75rem; }
+      header img { border-radius:12px; }
+      h1 { font-size:clamp(1.7rem,5vw,2.6rem); letter-spacing:-.035em; margin:0; }
+      h2 { font-size:1.2rem; margin:0; }
+      p { margin:.4rem 0; line-height:1.5; }
+      nav,.controls,form { display:flex; gap:.65rem; align-items:center; flex-wrap:wrap; }
+      nav { margin:1.3rem 0; }
+      .heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+      section,.panel { border:1px solid #354554; border-radius:.85rem; background:#17232e; padding:1rem; margin:1rem 0; }
+      ul { padding:0; margin:.65rem 0 0; list-style:none; }
+      li { padding:.8rem 0; border-top:1px solid #354554; overflow-wrap:anywhere; scroll-margin:1rem; }
+      li:target,.selected { background:#223b49; border-radius:.4rem; padding-inline:.55rem; }
+      .meta { color:#bbcbd5; font-size:.88rem; }
+      .unread { color:#ffb478; }
+      a,button { color:#edf3f6; min-height:44px; border:1px solid #536875; border-radius:.55rem; background:#233541; padding:.58rem .8rem; font:inherit; }
+      a { display:inline-flex; align-items:center; text-decoration:none; }
+      a:hover,button:hover { background:#304a59; }
+      a:focus-visible,button:focus-visible,input:focus-visible { outline:2px solid #ffb478; outline-offset:3px; }
+      button { cursor:pointer; }
+      button:disabled { cursor:wait; opacity:.65; }
+      input { font:inherit; min-width:12rem; max-width:100%; flex:1; padding:.6rem; min-height:44px; }
+      #sign-in-form { display:grid; max-width:28rem; margin:1rem 0; }
+      #sign-in-form label { margin-top:.25rem; }
+      #notice:empty { display:none; }
+      #notice { color:#ffc390; }
+      .task { display:flex; align-items:center; gap:.8rem; justify-content:space-between; }
+      .task span { min-width:0; }
+      @media (min-width:720px) { .desks { display:grid; gap:1rem; grid-template-columns:1.3fr 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><img src="/command-central/app/icon-192.png" width="52" height="52" alt="" /><h1>XGL Command Central</h1></header>
+      <p id="status" class="panel" role="status">Checking your staff account…</p>
+      <form id="sign-in-form" hidden>
+        <label for="staff-email">Staff email</label>
+        <input id="staff-email" type="email" autocomplete="username" required />
+        <label for="staff-password">Password</label>
+        <input id="staff-password" type="password" autocomplete="current-password" required />
+        <button type="submit">Sign in</button>
+        <p id="sign-in-status" role="status"></p>
+      </form>
+      <div id="workspace" hidden>
+        <nav aria-label="Staff tools">
+          <a href="/command-central/editorial">Editorial Room</a>
+          <a href="/command-central/source-intake">Source Intake</a>
+          <button id="sign-out" type="button">Sign out</button>
+        </nav>
+        <p id="notice" role="status"></p>
+        <div class="desks">
+          <section aria-labelledby="inbox-heading">
+            <div class="heading"><h2 id="inbox-heading">Staff inbox</h2><button id="refresh" type="button">Refresh</button></div>
+            <p id="inbox-status" class="meta" role="status"></p>
+            <ul id="inbox"></ul>
+          </section>
+          <section aria-labelledby="task-heading">
+            <h2 id="task-heading">Next steps</h2>
+            <form id="task-form">
+              <label for="task-title">New task</label>
+              <input id="task-title" name="title" maxlength="240" required />
+              <button type="submit">Add</button>
+            </form>
+            <p id="task-status" class="meta" role="status"></p>
+            <ul id="tasks"></ul>
+          </section>
+        </div>
+        <section aria-labelledby="install-heading">
+          <h2 id="install-heading">Home Screen</h2>
+          <p>On iPhone, open this page in Safari and choose Share → Add to Home Screen. Open the app icon to sign in and enable notifications.</p>
+          <div class="controls">
+            <button id="enable-push" hidden type="button">Enable notifications</button>
+            <button id="test-push" hidden type="button">Send test push</button>
+            <button id="disable-push" hidden type="button">Disable notifications</button>
+          </div>
+          <p id="push-status" class="meta" role="status"></p>
+        </section>
+      </div>
+      <noscript>JavaScript is required to sign in and load staff records.</noscript>
+    </main>
+    <script>
+      import '../../../lib/command-web';
+    </script>
+  </body>
+</html>
